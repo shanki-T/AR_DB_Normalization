@@ -64,8 +64,21 @@ namespace NormAR.AR
 
             if (raycastManager.Raycast(screenPos, _hits, TrackableType.PlaneWithinPolygon))
             {
-                PlaceAtPose(_hits[0].pose);
+                Pose hitPose = _hits[0].pose;
+                PlaceAtPose(new Pose(hitPose.position, GetFacingCameraRotation(hitPose.position, hitPose.rotation)));
             }
+        }
+
+        private Quaternion GetFacingCameraRotation(Vector3 targetPos, Quaternion fallback)
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return fallback;
+            Vector3 toCamera = Vector3.ProjectOnPlane(cam.transform.position - targetPos, Vector3.up);
+            if (toCamera.sqrMagnitude < 0.001f)
+            {
+                toCamera = -Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+            }
+            return toCamera.sqrMagnitude > 0.001f ? Quaternion.LookRotation(toCamera.normalized, Vector3.up) : fallback;
         }
 
         private void TryPlaceOnCenterOrFirstPlane(bool fallbackInFrontOfCamera)
@@ -73,7 +86,11 @@ namespace NormAR.AR
             Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             if (raycastManager != null && raycastManager.Raycast(center, _hits, TrackableType.PlaneWithinPolygon))
             {
-                PlaceAtPose(_hits[0].pose);
+                Pose hitPose = _hits[0].pose;
+                Camera c = Camera.main;
+                Vector3 f = c != null ? Vector3.ProjectOnPlane(c.transform.forward, Vector3.up) : Vector3.forward;
+                if (f.sqrMagnitude < 0.001f) f = Vector3.forward;
+                PlaceAtPose(new Pose(hitPose.position, Quaternion.LookRotation(-f.normalized, Vector3.up)));
                 return;
             }
 
@@ -81,6 +98,7 @@ namespace NormAR.AR
             Vector3 fwd = cam != null ? Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up) : Vector3.forward;
             if (fwd.sqrMagnitude < 0.001f) fwd = Vector3.forward;
             fwd.Normalize();
+            Quaternion faceCam = Quaternion.LookRotation(-fwd, Vector3.up);
 
             if (planeManager != null)
             {
@@ -90,7 +108,7 @@ namespace NormAR.AR
                     {
                         Vector3 pos = cam.transform.position + fwd * 0.85f;
                         pos.y = Mathf.Clamp(plane.center.y, cam.transform.position.y - 0.45f, cam.transform.position.y - 0.15f);
-                        PlaceAtPose(new Pose(pos, Quaternion.LookRotation(fwd, Vector3.up)));
+                        PlaceAtPose(new Pose(pos, faceCam));
                     }
                     else
                     {
@@ -103,7 +121,7 @@ namespace NormAR.AR
             if (fallbackInFrontOfCamera && cam != null)
             {
                 Vector3 pos = cam.transform.position + fwd * 0.85f + Vector3.down * 0.25f;
-                PlaceAtPose(new Pose(pos, Quaternion.LookRotation(fwd, Vector3.up)));
+                PlaceAtPose(new Pose(pos, faceCam));
                 return;
             }
 

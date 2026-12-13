@@ -1,0 +1,352 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bceaa99cf2073984cb26eeca02046571, type: 3}
+  m_Name: QuizBankSO
+  m_EditorClassIdentifier: Assembly-CSharp::NormAR.Data.QuizData
+  questions:
+  - id: PRE_01
+    phase: PreQuiz
+    moduleId: M01_UNF
+    bloomLevel: Understand
+    questionText: Which condition defines an Unnormalized Form (UNF) table?
+    options:
+    - It contains repeating groups or multi-valued attributes in a single cell
+    - It has no foreign keys
+    - It uses an integer primary key
+    - It has more than three columns
+    correctIndex: 0
+    explanation: UNF tables contain multi-valued cells or repeating groups, violating
+      atomicity.
+  - id: PRE_02
+    phase: PreQuiz
+    moduleId: M01_UNF
+    bloomLevel: Understand
+    questionText: Deleting the only student enrolled in 'CS301' accidentally erases
+      the existence of course 'CS301'. What anomaly is this?
+    options:
+    - Update anomaly
+    - Insertion anomaly
+    - Deletion anomaly
+    - Indexing anomaly
+    correctIndex: 2
+    explanation: A deletion anomaly occurs when deleting one entity unintentionally
+      removes unrelated data.
+  - id: PRE_03
+    phase: PreQuiz
+    moduleId: M02_1NF
+    bloomLevel: Understand
+    questionText: What is the primary requirement for a table to be in First Normal
+      Form (1NF)?
+    options:
+    - No transitive dependencies
+    - Every column holds only atomic (indivisible) values and rows are uniquely identifiable
+    - No partial dependencies
+    - All columns must be VARCHAR
+    correctIndex: 1
+    explanation: 1NF requires atomic values per cell and no repeating groups.
+  - id: PRE_04
+    phase: PreQuiz
+    moduleId: M02_1NF
+    bloomLevel: Apply
+    questionText: A table has a composite key (StudID, CourseID). Which attribute
+      creates a partial dependency?
+    options:
+    - Grade (depends on StudID + CourseID)
+    - StudentName (depends only on StudID)
+    - Semester (depends on StudID + CourseID)
+    - EnrollmentDate (depends on StudID + CourseID)
+    correctIndex: 1
+    explanation: StudentName depends only on StudID, which is part of the composite
+      key.
+  - id: PRE_05
+    phase: PreQuiz
+    moduleId: M03_2NF
+    bloomLevel: Understand
+    questionText: 'A table in 1NF with a single-column primary key is automatically
+      in:'
+    options:
+    - 3NF
+    - BCNF
+    - 2NF
+    - UNF
+    correctIndex: 2
+    explanation: Partial dependencies can only exist when the primary key is composite
+      (2+ columns).
+  - id: PRE_06
+    phase: PreQuiz
+    moduleId: M03_2NF
+    bloomLevel: Apply
+    questionText: How do you resolve a partial dependency in 1NF?
+    options:
+    - Delete the dependent column
+    - Move the partially dependent attributes into a new table with their determinant
+      as PK
+    - Merge two tables together
+    - Convert all keys to strings
+    correctIndex: 1
+    explanation: Decompose the table so every non-key attribute depends on the whole
+      primary key.
+  - id: PRE_07
+    phase: PreQuiz
+    moduleId: M04_3NF
+    bloomLevel: Understand
+    questionText: Which dependency violates Third Normal Form (3NF)?
+    options:
+    - PK -> NonKeyAttribute
+    - NonKeyA -> NonKeyB (Transitive dependency)
+    - CompositePK -> NonKeyAttribute
+    - FK -> PK
+    correctIndex: 1
+    explanation: 3NF forbids transitive dependencies where a non-key attribute determines
+      another non-key attribute.
+  - id: PRE_08
+    phase: PreQuiz
+    moduleId: M04_3NF
+    bloomLevel: Analyse
+    questionText: Given Orders(OrderID, CustID, CustCity) where OrderID -> CustID
+      -> CustCity, which 3NF split is correct?
+    options:
+    - Orders(OrderID, CustID) and Customers(CustID, CustCity)
+    - Orders(OrderID, CustCity) and Cities(CustCity, CustID)
+    - Keep a single Orders table
+    - Orders(OrderID) and Cities(CustID, CustCity)
+    correctIndex: 0
+    explanation: Extracting Customers(CustID, CustCity) removes the transitive dependency
+      CustID -> CustCity.
+  - id: PRE_09
+    phase: PreQuiz
+    moduleId: M05_CHALLENGE
+    bloomLevel: Apply
+    questionText: Which SQL clause reconnects a Foreign Key in Orders to a Primary
+      Key in Customers?
+    options:
+    - GROUP BY
+    - INNER JOIN Customers ON Orders.CustID = Customers.CustID
+    - ORDER BY CustID
+    - UNION ALL
+    correctIndex: 1
+    explanation: JOIN matches the Foreign Key in Orders with the Primary Key in Customers.
+  - id: PRE_10
+    phase: PreQuiz
+    moduleId: M05_CHALLENGE
+    bloomLevel: Analyse
+    questionText: What is the main trade-off of normalizing a database to 3NF?
+    options:
+    - Increased data redundancy
+    - Queries often require more JOIN operations across tables
+    - Loss of primary keys
+    - Inability to store NULLs
+    correctIndex: 1
+    explanation: 3NF minimizes redundancy and anomalies at the cost of extra JOINs
+      during reads.
+  - id: IN_01
+    phase: InSceneChallenge
+    moduleId: M01_UNF
+    bloomLevel: Analyse
+    questionText: In the 3D UNF table on your desk, why are the orange sub-blocks
+      protruding from Courses?
+    options:
+    - They represent multiple values packed into one non-atomic cell
+    - They represent encrypted passwords
+    - They represent primary keys
+    - They represent NULL values
+    correctIndex: 0
+    explanation: Each orange block represents a separate course value inside a single
+      repeating-group cell.
+  - id: IN_02
+    phase: InSceneChallenge
+    moduleId: M02_1NF
+    bloomLevel: Apply
+    questionText: Why does the 1NF table highlight both StudID and CourseID?
+    options:
+    - Neither can be null, forming a composite Primary Key
+    - Both are foreign keys to Cities
+    - They are redundant columns
+    - They are transitive dependencies
+    correctIndex: 0
+    explanation: In StudentCourse_1NF, neither StudID nor CourseID alone is unique;
+      together they form the composite PK.
+  - id: IN_03
+    phase: InSceneChallenge
+    moduleId: M03_2NF
+    bloomLevel: Analyse
+    questionText: In the 2NF split model, what does the blue arch between Students
+      and Enrollments represent?
+    options:
+    - A Foreign Key reference from Enrollments.StudID to Students.StudID
+    - A transitive dependency
+    - A deletion anomaly
+    - A repeating group
+    correctIndex: 0
+    explanation: Enrollments.StudID is a Foreign Key referencing Students.StudID.
+  - id: IN_04
+    phase: InSceneChallenge
+    moduleId: M04_3NF
+    bloomLevel: Analyse
+    questionText: In the 3NF 3-table schema, why was Cities(ZipCode, City) separated
+      from Customers?
+    options:
+    - To eliminate the transitive dependency CustID -> ZipCode -> City
+    - To create a repeating group
+    - To remove the primary key from Customers
+    - To avoid using JOINs
+    correctIndex: 0
+    explanation: ZipCode -> City is a dependency between two non-key attributes in
+      Customers.
+  - id: IN_05
+    phase: InSceneChallenge
+    moduleId: M05_CHALLENGE
+    bloomLevel: Analyse
+    questionText: In the 3NF SQL JOIN challenge, which two columns link Orders to
+      Cities via Customers?
+    options:
+    - Orders.CustID = Customers.CustID and Customers.ZipCode = Cities.ZipCode
+    - Orders.OrderID = Cities.City
+    - Orders.ZipCode = Customers.OrderID
+    - Customers.City = Orders.CustID
+    correctIndex: 0
+    explanation: 'SQL JOINs follow the PK-FK chain: Orders.CustID -> Customers.CustID
+      and Customers.ZipCode -> Cities.ZipCode.'
+  - id: POST_01
+    phase: PostQuiz
+    moduleId: M01_UNF
+    bloomLevel: Understand
+    questionText: 'A table stores ''PhoneNumbers: 071-111, 077-222'' in one cell.
+      Which normal form does it violate first?'
+    options:
+    - 1NF
+    - 2NF
+    - 3NF
+    - BCNF
+    correctIndex: 0
+    explanation: Multi-valued attributes in a single cell violate First Normal Form
+      (1NF).
+  - id: POST_02
+    phase: PostQuiz
+    moduleId: M01_UNF
+    bloomLevel: Understand
+    questionText: You cannot add a new Department to a table until at least one Employee
+      is hired for it. What anomaly is this?
+    options:
+    - Update anomaly
+    - Insertion anomaly
+    - Deletion anomaly
+    - Join anomaly
+    correctIndex: 1
+    explanation: An insertion anomaly prevents recording valid data because unrelated
+      data is missing.
+  - id: POST_03
+    phase: PostQuiz
+    moduleId: M02_1NF
+    bloomLevel: Apply
+    questionText: Which SQL constraint enforces a composite key in a 1NF table?
+    options:
+    - UNIQUE (ColA)
+    - PRIMARY KEY (ColA, ColB)
+    - FOREIGN KEY (ColA)
+    - CHECK (ColA > 0)
+    correctIndex: 1
+    explanation: PRIMARY KEY (ColA, ColB) defines a composite primary key.
+  - id: POST_04
+    phase: PostQuiz
+    moduleId: M02_1NF
+    bloomLevel: Apply
+    questionText: In OrderItems(OrderID, ProductID, ProductName, Qty), where (OrderID,
+      ProductID) is PK, which column is partially dependent?
+    options:
+    - Qty
+    - ProductName
+    - OrderID
+    - ProductID
+    correctIndex: 1
+    explanation: ProductName depends only on ProductID, not on the full composite
+      key (OrderID, ProductID).
+  - id: POST_05
+    phase: PostQuiz
+    moduleId: M03_2NF
+    bloomLevel: Understand
+    questionText: 'For a table to be in 2NF, it must be in 1NF and have:'
+    options:
+    - No repeating groups
+    - No partial dependencies on a composite key
+    - No foreign keys
+    - At least 3 tables
+    correctIndex: 1
+    explanation: 2NF requires 1NF plus all non-key attributes fully functionally
+      dependent on the entire primary key.
+  - id: POST_06
+    phase: PostQuiz
+    moduleId: M03_2NF
+    bloomLevel: Apply
+    questionText: After removing partial dependency from OrderItems(OrderID, ProductID,
+      ProductName, Qty), what are the 2NF tables?
+    options:
+    - Products(ProductID, ProductName) and OrderItems(OrderID, ProductID, Qty)
+    - Orders(OrderID, ProductName) and Products(ProductID, Qty)
+    - OrderItems(OrderID, ProductName) only
+    - Products(ProductID, Qty) and Orders(OrderID, ProductID)
+    correctIndex: 0
+    explanation: ProductName moves to Products(ProductID, ProductName); Qty stays
+      in OrderItems(OrderID, ProductID, Qty).
+  - id: POST_07
+    phase: PostQuiz
+    moduleId: M04_3NF
+    bloomLevel: Understand
+    questionText: In Employees(EmpID, DeptID, DeptLocation), EmpID -> DeptID -> DeptLocation.
+      What is DeptID -> DeptLocation?
+    options:
+    - A partial dependency
+    - A transitive dependency chain causing 3NF violation
+    - A composite primary key
+    - A valid 3NF relation
+    correctIndex: 1
+    explanation: DeptLocation depends transitively on EmpID through non-key attribute
+      DeptID.
+  - id: POST_08
+    phase: PostQuiz
+    moduleId: M04_3NF
+    bloomLevel: Analyse
+    questionText: If you move DeptLocation to Departments(DeptID, DeptLocation),
+      what must remain in Employees?
+    options:
+    - DeptLocation
+    - DeptID as a Foreign Key
+    - Nothing
+    - A duplicate EmpID
+    correctIndex: 1
+    explanation: DeptID stays in Employees as a Foreign Key referencing Departments(DeptID).
+  - id: POST_09
+    phase: PostQuiz
+    moduleId: M05_CHALLENGE
+    bloomLevel: Apply
+    questionText: What happens if you try to INSERT a Customer with a ZipCode that
+      does not exist in Cities?
+    options:
+    - It succeeds silently
+    - Foreign Key constraint rejects the invalid ZipCode, preventing orphan data
+    - It deletes the Cities table
+    - It converts the schema back to UNF
+    correctIndex: 1
+    explanation: Referential integrity (FOREIGN KEY) prevents orphan references.
+  - id: POST_10
+    phase: PostQuiz
+    moduleId: M05_CHALLENGE
+    bloomLevel: Analyse
+    questionText: Which statement best summarises why 3NF improves database integrity?
+    options:
+    - Each fact is stored in one place, eliminating update, insert, and delete anomalies
+    - It removes all primary keys from the database
+    - It stores all data in one giant table
+    - It disables SQL JOIN queries
+    correctIndex: 0
+    explanation: 3NF ensures each non-key attribute depends on the key, the whole
+      key, and nothing but the key.

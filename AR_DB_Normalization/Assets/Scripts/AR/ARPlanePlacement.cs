@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -43,20 +44,47 @@ namespace NormAR.AR
 
             if (!TryGetTapPosition(out Vector2 screenPos))
             {
+                if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+                {
+                    TryPlaceOnCenterOrFirstPlane();
+                }
                 return;
             }
 
             if (raycastManager.Raycast(screenPos, _hits, TrackableType.PlaneWithinPolygon))
             {
-                Pose hitPose = _hits[0].pose;
-                arStageRoot.position = hitPose.position;
-                arStageRoot.rotation = hitPose.rotation;
-                arStageRoot.gameObject.SetActive(true);
-                IsPlaced = true;
-
-                SetPlanesVisible(false);
-                OnStatusChanged?.Invoke("Table placed! Walk around or use Next Step.");
+                PlaceAtPose(_hits[0].pose);
             }
+        }
+
+        private void TryPlaceOnCenterOrFirstPlane()
+        {
+            Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            if (raycastManager.Raycast(center, _hits, TrackableType.PlaneWithinPolygon))
+            {
+                PlaceAtPose(_hits[0].pose);
+                return;
+            }
+
+            if (planeManager != null)
+            {
+                foreach (var plane in planeManager.trackables)
+                {
+                    PlaceAtPose(new Pose(plane.center, Quaternion.identity));
+                    return;
+                }
+            }
+        }
+
+        private void PlaceAtPose(Pose hitPose)
+        {
+            arStageRoot.position = hitPose.position;
+            arStageRoot.rotation = hitPose.rotation;
+            arStageRoot.gameObject.SetActive(true);
+            IsPlaced = true;
+
+            SetPlanesVisible(false);
+            OnStatusChanged?.Invoke("Table placed! Walk around or use Next Step.");
         }
 
         /// <summary>
@@ -106,18 +134,37 @@ namespace NormAR.AR
         {
             if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
             {
-                pos = Touchscreen.current.primaryTouch.position.ReadValue();
+                var touch = Touchscreen.current.primaryTouch;
+                if (IsPointerOverUI(touch.touchId.ReadValue()))
+                {
+                    pos = default;
+                    return false;
+                }
+                pos = touch.position.ReadValue();
                 return true;
             }
 
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
+                if (IsPointerOverUI(-1))
+                {
+                    pos = default;
+                    return false;
+                }
                 pos = Mouse.current.position.ReadValue();
                 return true;
             }
 
             pos = default;
             return false;
+        }
+
+        private static bool IsPointerOverUI(int pointerId)
+        {
+            if (EventSystem.current == null) return false;
+            return pointerId >= 0
+                ? EventSystem.current.IsPointerOverGameObject(pointerId)
+                : EventSystem.current.IsPointerOverGameObject();
         }
     }
 }

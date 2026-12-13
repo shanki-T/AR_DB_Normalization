@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d3414764f8da14596b681de601d057, type: 3}
+  m_Name: M01_UNF
+  m_EditorClassIdentifier: Assembly-CSharp::NormAR.Data.LessonData
+  moduleId: M01_UNF
+  moduleTitle: 1. Unnormalized Form (UNF) & Anomalies
+  bloomLevel: Understand
+  learningObjective: Identify repeating groups and explain Update, Insert, and Delete
+    anomalies in a UNF table.
+  steps:
+  - stepTitle: Inspect UNF Table
+    subtitleText: In UNF, the Courses column stores multiple values in one cell,
+      creating repeating groups.
+    sqlSnippet: "-- UNF: Non-atomic column\nCREATE TABLE StudentCourses (\n  StudID
+      INT,\n  Name VARCHAR(50),\n  Courses VARCHAR(200) -- 'CS101, CS102'\n);"
+    highlightedSqlLine: 4
+    activeModelName: M01_UNF_Table
+    helperPropName: M07_AnomalyWarning
+    helperPropLocalOffset: {x: 0.09, y: 0.03, z: 0.22}
+  - stepTitle: Update & Delete Anomalies
+    subtitleText: Changing a course title requires updating multiple rows. Deleting
+      a student may erase course info!
+    sqlSnippet: '-- Update Anomaly Risk:
+
+      UPDATE StudentCourses
+
+      SET
+      Courses = REPLACE(Courses, ''CS101'', ''CS111'')
+
+      WHERE Courses LIKE
+      ''%CS101%'';'
+    highlightedSqlLine: 2
+    activeModelName: M01_UNF_Table
+    helperPropName: M07_AnomalyWarning
+    helperPropLocalOffset: {x: 0.09, y: 0.03, z: 0.16}

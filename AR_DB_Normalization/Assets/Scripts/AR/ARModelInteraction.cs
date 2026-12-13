@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace NormAR.AR
@@ -36,6 +37,11 @@ namespace NormAR.AR
 
             if (t0.press.isPressed && t1.press.isPressed)
             {
+                if (IsPointerOverUI(t0.touchId.ReadValue()) || IsPointerOverUI(t1.touchId.ReadValue()))
+                {
+                    _isPinching = false;
+                    return;
+                }
                 float dist = Vector2.Distance(t0.position.ReadValue(), t1.position.ReadValue());
                 if (!_isPinching)
                 {
@@ -54,6 +60,8 @@ namespace NormAR.AR
 
             _isPinching = false;
 
+            if (IsPointerOverUI(t0.touchId.ReadValue())) return;
+
             if (t0.press.isPressed && t0.delta.ReadValue().sqrMagnitude > 1f)
             {
                 float deltaX = t0.delta.ReadValue().x;
@@ -67,7 +75,7 @@ namespace NormAR.AR
 
         private void HandleEditorMouseRotate()
         {
-            if (Mouse.current == null) return;
+            if (Mouse.current == null || IsPointerOverUI(-1)) return;
 
             if (Mouse.current.rightButton.isPressed)
             {
@@ -78,6 +86,14 @@ namespace NormAR.AR
             {
                 TryInspectAtScreenPos(Mouse.current.position.ReadValue());
             }
+        }
+
+        private static bool IsPointerOverUI(int pointerId)
+        {
+            if (EventSystem.current == null) return false;
+            return pointerId >= 0
+                ? EventSystem.current.IsPointerOverGameObject(pointerId)
+                : EventSystem.current.IsPointerOverGameObject();
         }
 
         private void TryInspectAtScreenPos(Vector2 screenPos)

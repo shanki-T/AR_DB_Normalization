@@ -211,6 +211,21 @@
       "explanation": "ZipCode -> City is a dependency between two non-key attributes in Customers."
     },
     {
+      "id": "IN_05",
+      "phase": "InSceneChallenge",
+      "moduleId": "M05_CHALLENGE",
+      "bloomLevel": "Analyse",
+      "questionText": "In the 3NF SQL JOIN challenge, which two columns link Orders to Cities via Customers?",
+      "options": [
+        "Orders.CustID = Customers.CustID and Customers.ZipCode = Cities.ZipCode",
+        "Orders.OrderID = Cities.City",
+        "Orders.ZipCode = Customers.OrderID",
+        "Customers.City = Orders.CustID"
+      ],
+      "correctIndex": 0,
+      "explanation": "SQL JOINs follow the PK-FK chain: Orders.CustID -> Customers.CustID and Customers.ZipCode -> Cities.ZipCode."
+    },
+    {
       "id": "POST_01",
       "phase": "PostQuiz",
       "moduleId": "M01_UNF",

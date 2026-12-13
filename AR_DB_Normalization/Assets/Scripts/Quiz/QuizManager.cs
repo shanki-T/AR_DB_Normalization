@@ -20,6 +20,7 @@ namespace NormAR.Quiz
         private int _currentIndex;
         private int _correctCount;
         private QuizPhase _activePhase;
+        private bool _answeredCurrent;
 
         public System.Action<QuizQuestionItem, int, int> OnQuestionLoaded;
         public System.Action<bool, string> OnAnswerEvaluated;
@@ -32,10 +33,19 @@ namespace NormAR.Quiz
 
         public void StartQuiz(QuizPhase phase, string moduleFilter = null)
         {
+            LoadBankIfEmpty();
+
             _activePhase = phase;
             _activeQuestions.Clear();
             _currentIndex = 0;
             _correctCount = 0;
+            _answeredCurrent = false;
+
+            if (quizBankSO == null || quizBankSO.questions == null)
+            {
+                OnQuizCompleted?.Invoke(_activePhase, 0, 0, 0f);
+                return;
+            }
 
             string phaseStr = phase.ToString();
             foreach (var q in quizBankSO.questions)
@@ -49,12 +59,17 @@ namespace NormAR.Quiz
             {
                 OnQuestionLoaded?.Invoke(_activeQuestions[0], 0, _activeQuestions.Count);
             }
+            else
+            {
+                OnQuizCompleted?.Invoke(_activePhase, 0, 0, 0f);
+            }
         }
 
         public void SubmitAnswer(int selectedIndex)
         {
-            if (_currentIndex >= _activeQuestions.Count) return;
+            if (_answeredCurrent || _currentIndex >= _activeQuestions.Count) return;
 
+            _answeredCurrent = true;
             QuizQuestionItem q = _activeQuestions[_currentIndex];
             bool isCorrect = selectedIndex == q.correctIndex;
             if (isCorrect) _correctCount++;
@@ -68,6 +83,7 @@ namespace NormAR.Quiz
 
         public void NextQuestion()
         {
+            _answeredCurrent = false;
             _currentIndex++;
             if (_currentIndex < _activeQuestions.Count)
             {

@@ -8,6 +8,7 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emory[Cc]aptures/
 /[Rr]ecordings/
+/.utmp/
 
 /AR_DB_Normalization/[Ll]ibrary/
 /AR_DB_Normalization/[Tt]emp/
@@ -18,6 +19,7 @@
 /AR_DB_Normalization/[Uu]ser[Ss]ettings/
 /AR_DB_Normalization/[Mm]emory[Cc]aptures/
 /AR_DB_Normalization/[Rr]ecordings/
+/AR_DB_Normalization/.utmp/
 
 # Never ignore Asset meta data
 !/[Aa]ssets/**/*.meta

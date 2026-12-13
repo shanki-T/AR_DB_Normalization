@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d3414764f8da14596b681de601d057, type: 3}
+  m_Name: M04_3NF
+  m_EditorClassIdentifier: Assembly-CSharp::NormAR.Data.LessonData
+  moduleId: M04_3NF
+  moduleTitle: 4. Third Normal Form (3NF)
+  bloomLevel: Analyse
+  learningObjective: Identify and remove transitive dependencies (A -> B -> C) to
+    achieve 3NF.
+  steps:
+  - stepTitle: Spot Transitive Dependency
+    subtitleText: In Customers, CustID -> ZipCode -> City. City depends on non-key
+      attribute ZipCode!
+    sqlSnippet: '-- Transitive Dependency:
+
+      -- CustID -> ZipCode -> City
+
+      --
+      Extract ZipCode & City to Cities table'
+    highlightedSqlLine: 1
+    activeModelName: M04_3NF_Schema
+    helperPropName: M08_DependencyArrow
+    helperPropLocalOffset: {x: 0.1, y: 0.04, z: 0.25}
+  - stepTitle: 3NF Relational Schema
+    subtitleText: Orders links to Customers via CustID; Customers links to Cities
+      via ZipCode. Zero transitive redundancy!
+    sqlSnippet: "CREATE TABLE Cities (\n  ZipCode VARCHAR(10) PRIMARY KEY,\n  City
+      VARCHAR(50)\n);\nCREATE TABLE Customers (\n  CustID INT PRIMARY KEY,\n  ZipCode
+      VARCHAR(10) REFERENCES Cities(ZipCode)\n);"
+    highlightedSqlLine: 6
+    activeModelName: M04_3NF_Schema
+    helperPropName: M06_ForeignKeyLink
+    helperPropLocalOffset: {x: 0.11, y: 0.03, z: 0.24}

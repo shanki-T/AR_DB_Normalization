@@ -13,7 +13,7 @@
           "highlightedSqlLine": 4,
           "activeModelName": "M01_UNF_Table",
           "helperPropName": "M07_AnomalyWarning",
-          "helperPropLocalOffset": [0.09, 0.03, 0.22]
+          "helperPropLocalOffset": {"x": 0.09, "y": 0.03, "z": 0.22}
         },
         {
           "stepTitle": "Update & Delete Anomalies",
@@ -22,7 +22,7 @@
           "highlightedSqlLine": 2,
           "activeModelName": "M01_UNF_Table",
           "helperPropName": "M07_AnomalyWarning",
-          "helperPropLocalOffset": [0.09, 0.03, 0.16]
+          "helperPropLocalOffset": {"x": 0.09, "y": 0.03, "z": 0.16}
         }
       ]
     },
@@ -39,7 +39,7 @@
           "highlightedSqlLine": 6,
           "activeModelName": "M02_1NF_Table",
           "helperPropName": "M05_PrimaryKey",
-          "helperPropLocalOffset": [-0.12, 0.02, 0.26]
+          "helperPropLocalOffset": {"x": -0.12, "y": 0.02, "z": 0.26}
         },
         {
           "stepTitle": "Spot Remaining Partial Dependency",
@@ -48,7 +48,7 @@
           "highlightedSqlLine": 1,
           "activeModelName": "M02_1NF_Table",
           "helperPropName": "M08_DependencyArrow",
-          "helperPropLocalOffset": [0.0, 0.03, 0.24]
+          "helperPropLocalOffset": {"x": 0.0, "y": 0.03, "z": 0.24}
         }
       ]
     },
@@ -65,7 +65,7 @@
           "highlightedSqlLine": 1,
           "activeModelName": "M03_2NF_Split",
           "helperPropName": "M06_ForeignKeyLink",
-          "helperPropLocalOffset": [0.0, 0.02, 0.24]
+          "helperPropLocalOffset": {"x": 0.0, "y": 0.02, "z": 0.24}
         }
       ]
     },
@@ -82,7 +82,7 @@
           "highlightedSqlLine": 1,
           "activeModelName": "M04_3NF_Schema",
           "helperPropName": "M08_DependencyArrow",
-          "helperPropLocalOffset": [0.10, 0.04, 0.25]
+          "helperPropLocalOffset": {"x": 0.10, "y": 0.04, "z": 0.25}
         },
         {
           "stepTitle": "3NF Relational Schema",
@@ -91,7 +91,7 @@
           "highlightedSqlLine": 6,
           "activeModelName": "M04_3NF_Schema",
           "helperPropName": "M06_ForeignKeyLink",
-          "helperPropLocalOffset": [0.11, 0.03, 0.24]
+          "helperPropLocalOffset": {"x": 0.11, "y": 0.03, "z": 0.24}
         }
       ]
     },
@@ -108,7 +108,7 @@
           "highlightedSqlLine": 2,
           "activeModelName": "M04_3NF_Schema",
           "helperPropName": "M09_SQLQueryCursor",
-          "helperPropLocalOffset": [0.0, 0.06, 0.14]
+          "helperPropLocalOffset": {"x": 0.0, "y": 0.06, "z": 0.14}
         }
       ]
     }

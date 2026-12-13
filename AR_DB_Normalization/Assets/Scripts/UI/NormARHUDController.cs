@@ -39,6 +39,7 @@ namespace NormAR.UI
         [SerializeField] private TMP_Text quizFeedbackText;
         [SerializeField] private Button[] optionButtons;
         [SerializeField] private TMP_Text[] optionLabels;
+        [SerializeField] private Button nextQuestionButton;
 
         private bool _subtitlesEnabled = true;
 
@@ -102,6 +103,8 @@ namespace NormAR.UI
             OpenQuiz(QuizPhase.InSceneChallenge, modId);
         }
 
+        public void OnNextQuestionClicked() => quizManager?.NextQuestion();
+
         public void CloseQuizPanel()
         {
             if (quizPanel != null) quizPanel.SetActive(false);
@@ -137,6 +140,7 @@ namespace NormAR.UI
             {
                 bool hasOpt = q.options != null && i < q.options.Length;
                 optionButtons[i].gameObject.SetActive(hasOpt);
+                optionButtons[i].interactable = hasOpt;
                 if (!hasOpt) continue;
 
                 optionLabels[i].text = q.options[i];
@@ -144,6 +148,8 @@ namespace NormAR.UI
                 optionButtons[i].onClick.RemoveAllListeners();
                 optionButtons[i].onClick.AddListener(() => quizManager.SubmitAnswer(captured));
             }
+
+            if (nextQuestionButton != null) nextQuestionButton.gameObject.SetActive(false);
         }
 
         private void HandleAnswerEvaluated(bool isCorrect, string feedback)
@@ -153,6 +159,16 @@ namespace NormAR.UI
                 quizFeedbackText.text = feedback;
                 quizFeedbackText.color = isCorrect ? new Color(0f, 0.62f, 0.45f) : new Color(0.84f, 0.27f, 0.10f);
             }
+
+            if (optionButtons != null)
+            {
+                foreach (var btn in optionButtons)
+                {
+                    if (btn != null) btn.interactable = false;
+                }
+            }
+
+            if (nextQuestionButton != null) nextQuestionButton.gameObject.SetActive(true);
         }
 
         private void HandleQuizCompleted(QuizPhase phase, int correct, int total, float pct)
@@ -160,13 +176,22 @@ namespace NormAR.UI
             var (_, _, gain) = QuizManager.GetStoredLearningGain();
             if (quizQuestionText != null)
             {
-                quizQuestionText.text = $"{phase} Complete!\nScore: {correct}/{total} ({pct:F0}%)";
-                if (phase == QuizPhase.PostQuiz)
+                quizQuestionText.text = total > 0
+                    ? $"{phase} Complete!\nScore: {correct}/{total} ({pct:F0}%)"
+                    : $"No questions available for {phase}.";
+                if (total > 0 && phase == QuizPhase.PostQuiz)
                 {
                     quizQuestionText.text += $"\nMeasured Learning Gain: {gain:+0.0;-0.0;0}%";
                 }
             }
-            foreach (var btn in optionButtons) btn.gameObject.SetActive(false);
+            if (optionButtons != null)
+            {
+                foreach (var btn in optionButtons)
+                {
+                    if (btn != null) btn.gameObject.SetActive(false);
+                }
+            }
+            if (nextQuestionButton != null) nextQuestionButton.gameObject.SetActive(false);
         }
 
         private static string FormatHighlightedSql(string sql, int highlightLine)
@@ -177,7 +202,7 @@ namespace NormAR.UI
             for (int i = 0; i < lines.Length; i++)
             {
                 if (i == highlightLine)
-                    sb.AppendLine($"<mark=#F2C42644><b>▶ {lines[i]}</b></mark>");
+                    sb.AppendLine($"<mark=#F2C42644><b>> {lines[i]}</b></mark>");
                 else
                     sb.AppendLine($"  {lines[i]}");
             }

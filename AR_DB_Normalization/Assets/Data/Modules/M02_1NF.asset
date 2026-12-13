@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d3414764f8da14596b681de601d057, type: 3}
+  m_Name: M02_1NF
+  m_EditorClassIdentifier: Assembly-CSharp::NormAR.Data.LessonData
+  moduleId: M02_1NF
+  moduleTitle: 2. First Normal Form (1NF)
+  bloomLevel: Apply
+  learningObjective: Convert a UNF table into 1NF by ensuring atomic values and defining
+    a composite Primary Key.
+  steps:
+  - stepTitle: Flatten Repeating Groups
+    subtitleText: Each cell now holds a single atomic value. Every student-course
+      pair gets its own row.
+    sqlSnippet: "-- 1NF: Atomic values + Composite PK\nCREATE TABLE StudentCourse_1NF
+      (\n  StudID INT,\n  CourseID VARCHAR(10),\n  Name VARCHAR(50),\n  Course VARCHAR(50),\n 
+      PRIMARY KEY (StudID, CourseID)\n);"
+    highlightedSqlLine: 6
+    activeModelName: M02_1NF_Table
+    helperPropName: M05_PrimaryKey
+    helperPropLocalOffset: {x: -0.12, y: 0.02, z: 0.26}
+  - stepTitle: Spot Remaining Partial Dependency
+    subtitleText: Name depends only on StudID, not the full composite key (StudID,
+      CourseID). This violates 2NF.
+    sqlSnippet: '-- Partial Dependency:
+
+      -- StudID -> Name (depends on part
+      of PK)
+
+      -- (StudID, CourseID) -> Grade'
+    highlightedSqlLine: 1
+    activeModelName: M02_1NF_Table
+    helperPropName: M08_DependencyArrow
+    helperPropLocalOffset: {x: 0, y: 0.03, z: 0.24}

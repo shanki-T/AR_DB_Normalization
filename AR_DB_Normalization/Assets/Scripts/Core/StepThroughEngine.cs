@@ -103,6 +103,7 @@ namespace NormAR.Core
                 if (_activeHelper != null)
                 {
                     _activeHelper.transform.localPosition = step.helperPropLocalOffset;
+                    _activeHelper.transform.localRotation = Quaternion.identity;
                     _activeHelper.SetActive(true);
                 }
             }
@@ -121,7 +122,11 @@ namespace NormAR.Core
             }
 
             GameObject prefab = Resources.Load<GameObject>($"Models/{modelName}");
-            if (prefab == null) return null;
+            if (prefab == null)
+            {
+                Debug.LogWarning($"[NormAR] Missing model in Resources/Models/{modelName}");
+                return null;
+            }
 
             GameObject instance = Instantiate(prefab, stageRoot);
             instance.name = modelName;
@@ -131,7 +136,11 @@ namespace NormAR.Core
 
         private void LoadModulesFromJsonIfEmpty()
         {
-            if (modules != null && modules.Count > 0) return;
+            if (modules != null)
+            {
+                modules.RemoveAll(m => m == null);
+                if (modules.Count > 0) return;
+            }
 
             TextAsset jsonAsset = Resources.Load<TextAsset>("LessonModules");
             if (jsonAsset == null) return;

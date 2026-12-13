@@ -1,0 +1,116 @@
+{
+  "modules": [
+    {
+      "moduleId": "M01_UNF",
+      "moduleTitle": "1. Unnormalized Form (UNF) & Anomalies",
+      "bloomLevel": "Understand",
+      "learningObjective": "Identify repeating groups and explain Update, Insert, and Delete anomalies in a UNF table.",
+      "steps": [
+        {
+          "stepTitle": "Inspect UNF Table",
+          "subtitleText": "In UNF, the Courses column stores multiple values in one cell, creating repeating groups.",
+          "sqlSnippet": "-- UNF: Non-atomic column\nCREATE TABLE StudentCourses (\n  StudID INT,\n  Name VARCHAR(50),\n  Courses VARCHAR(200) -- 'CS101, CS102'\n);",
+          "highlightedSqlLine": 4,
+          "activeModelName": "M01_UNF_Table",
+          "helperPropName": "M07_AnomalyWarning",
+          "helperPropLocalOffset": [0.09, 0.03, 0.22]
+        },
+        {
+          "stepTitle": "Update & Delete Anomalies",
+          "subtitleText": "Changing a course title requires updating multiple rows. Deleting a student may erase course info!",
+          "sqlSnippet": "-- Update Anomaly Risk:\nUPDATE StudentCourses\nSET Courses = REPLACE(Courses, 'CS101', 'CS111')\nWHERE Courses LIKE '%CS101%';",
+          "highlightedSqlLine": 2,
+          "activeModelName": "M01_UNF_Table",
+          "helperPropName": "M07_AnomalyWarning",
+          "helperPropLocalOffset": [0.09, 0.03, 0.16]
+        }
+      ]
+    },
+    {
+      "moduleId": "M02_1NF",
+      "moduleTitle": "2. First Normal Form (1NF)",
+      "bloomLevel": "Apply",
+      "learningObjective": "Convert a UNF table into 1NF by ensuring atomic values and defining a composite Primary Key.",
+      "steps": [
+        {
+          "stepTitle": "Flatten Repeating Groups",
+          "subtitleText": "Each cell now holds a single atomic value. Every student-course pair gets its own row.",
+          "sqlSnippet": "-- 1NF: Atomic values + Composite PK\nCREATE TABLE StudentCourse_1NF (\n  StudID INT,\n  CourseID VARCHAR(10),\n  Name VARCHAR(50),\n  Course VARCHAR(50),\n  PRIMARY KEY (StudID, CourseID)\n);",
+          "highlightedSqlLine": 6,
+          "activeModelName": "M02_1NF_Table",
+          "helperPropName": "M05_PrimaryKey",
+          "helperPropLocalOffset": [-0.12, 0.02, 0.26]
+        },
+        {
+          "stepTitle": "Spot Remaining Partial Dependency",
+          "subtitleText": "Name depends only on StudID, not the full composite key (StudID, CourseID). This violates 2NF.",
+          "sqlSnippet": "-- Partial Dependency:\n-- StudID -> Name (depends on part of PK)\n-- (StudID, CourseID) -> Grade",
+          "highlightedSqlLine": 1,
+          "activeModelName": "M02_1NF_Table",
+          "helperPropName": "M08_DependencyArrow",
+          "helperPropLocalOffset": [0.0, 0.03, 0.24]
+        }
+      ]
+    },
+    {
+      "moduleId": "M03_2NF",
+      "moduleTitle": "3. Second Normal Form (2NF)",
+      "bloomLevel": "Apply",
+      "learningObjective": "Eliminate partial dependencies by decomposing a 1NF table into Students and Enrollments.",
+      "steps": [
+        {
+          "stepTitle": "Split Partial Dependencies",
+          "subtitleText": "Move Name into a separate Students table keyed by StudID. Keep Enrollments for (StudID, CourseID).",
+          "sqlSnippet": "CREATE TABLE Students (\n  StudID INT PRIMARY KEY,\n  Name VARCHAR(50)\n);\nCREATE TABLE Enrollments (\n  StudID INT REFERENCES Students(StudID),\n  CourseID VARCHAR(10),\n  Grade CHAR(2),\n  PRIMARY KEY (StudID, CourseID)\n);",
+          "highlightedSqlLine": 1,
+          "activeModelName": "M03_2NF_Split",
+          "helperPropName": "M06_ForeignKeyLink",
+          "helperPropLocalOffset": [0.0, 0.02, 0.24]
+        }
+      ]
+    },
+    {
+      "moduleId": "M04_3NF",
+      "moduleTitle": "4. Third Normal Form (3NF)",
+      "bloomLevel": "Analyse",
+      "learningObjective": "Identify and remove transitive dependencies (A -> B -> C) to achieve 3NF.",
+      "steps": [
+        {
+          "stepTitle": "Spot Transitive Dependency",
+          "subtitleText": "In Customers, CustID -> ZipCode -> City. City depends on non-key attribute ZipCode!",
+          "sqlSnippet": "-- Transitive Dependency:\n-- CustID -> ZipCode -> City\n-- Extract ZipCode & City to Cities table",
+          "highlightedSqlLine": 1,
+          "activeModelName": "M04_3NF_Schema",
+          "helperPropName": "M08_DependencyArrow",
+          "helperPropLocalOffset": [0.10, 0.04, 0.25]
+        },
+        {
+          "stepTitle": "3NF Relational Schema",
+          "subtitleText": "Orders links to Customers via CustID; Customers links to Cities via ZipCode. Zero transitive redundancy!",
+          "sqlSnippet": "CREATE TABLE Cities (\n  ZipCode VARCHAR(10) PRIMARY KEY,\n  City VARCHAR(50)\n);\nCREATE TABLE Customers (\n  CustID INT PRIMARY KEY,\n  ZipCode VARCHAR(10) REFERENCES Cities(ZipCode)\n);",
+          "highlightedSqlLine": 6,
+          "activeModelName": "M04_3NF_Schema",
+          "helperPropName": "M06_ForeignKeyLink",
+          "helperPropLocalOffset": [0.11, 0.03, 0.24]
+        }
+      ]
+    },
+    {
+      "moduleId": "M05_CHALLENGE",
+      "moduleTitle": "5. SQL JOIN & Challenge Lab",
+      "bloomLevel": "Analyse",
+      "learningObjective": "Reconstruct normalized 3NF data using SQL INNER JOINs and verify query execution.",
+      "steps": [
+        {
+          "stepTitle": "Trace SQL INNER JOIN",
+          "subtitleText": "Normalization splits tables, and SQL JOIN reconnects them cleanly using Primary & Foreign Keys.",
+          "sqlSnippet": "SELECT o.OrderID, c.CustID, ct.City\nFROM Orders o\nJOIN Customers c ON o.CustID = c.CustID\nJOIN Cities ct ON c.ZipCode = ct.ZipCode;",
+          "highlightedSqlLine": 2,
+          "activeModelName": "M04_3NF_Schema",
+          "helperPropName": "M09_SQLQueryCursor",
+          "helperPropLocalOffset": [0.0, 0.06, 0.14]
+        }
+      ]
+    }
+  ]
+}

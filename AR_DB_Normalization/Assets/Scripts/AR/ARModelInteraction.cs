@@ -18,6 +18,9 @@ namespace NormAR.AR
 
         private float _prevPinchDist;
         private bool _isPinching;
+        private bool _editorLeftDragging;
+        private Vector2 _editorDragStartPos;
+        private float _editorDragDist;
 
         private void Update()
         {
@@ -75,20 +78,53 @@ namespace NormAR.AR
 
         private void HandleEditorMouseRotate()
         {
-            if (Mouse.current != null && !IsPointerOverUI(-1))
+            if (Mouse.current != null)
             {
-                if (Mouse.current.middleButton.isPressed)
+                var left = Mouse.current.leftButton;
+
+                if (left.wasPressedThisFrame && !IsPointerOverUI(-1))
                 {
-                    float deltaX = Mouse.current.delta.ReadValue().x;
-                    transform.Rotate(Vector3.up, -deltaX * rotationSpeed, Space.World);
+                    _editorLeftDragging = true;
+                    _editorDragStartPos = Mouse.current.position.ReadValue();
+                    _editorDragDist = 0f;
                 }
-                else if (Mouse.current.leftButton.wasPressedThisFrame)
+
+                if (_editorLeftDragging && left.isPressed)
                 {
-                    TryInspectAtScreenPos(Mouse.current.position.ReadValue());
+                    Vector2 delta = Mouse.current.delta.ReadValue();
+                    _editorDragDist += delta.magnitude;
+                    if (_editorDragDist > 4f)
+                    {
+                        if (Keyboard.current != null && Keyboard.current.shiftKey.isPressed)
+                        {
+                            // Shift + Left-Drag moves the 3D table horizontally
+                            Camera cam = Camera.main;
+                            if (cam != null)
+                            {
+                                Vector3 right = Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized;
+                                Vector3 fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+                                transform.position += (right * delta.x + fwd * delta.y) * 0.002f;
+                            }
+                        }
+                        else
+                        {
+                            // Left-Drag rotates the 3D table
+                            transform.Rotate(Vector3.up, -delta.x * rotationSpeed, Space.World);
+                        }
+                    }
+                }
+
+                if (_editorLeftDragging && left.wasReleasedThisFrame)
+                {
+                    if (_editorDragDist <= 6f && !IsPointerOverUI(-1))
+                    {
+                        TryInspectAtScreenPos(Mouse.current.position.ReadValue());
+                    }
+                    _editorLeftDragging = false;
                 }
 
                 float scrollY = Mouse.current.scroll.ReadValue().y;
-                if (Mathf.Abs(scrollY) > 0.01f)
+                if (Mathf.Abs(scrollY) > 0.01f && !IsPointerOverUI(-1))
                 {
                     float nextScale = Mathf.Clamp(transform.localScale.x * (1f + scrollY * 0.001f), minScale, maxScale);
                     transform.localScale = Vector3.one * nextScale;

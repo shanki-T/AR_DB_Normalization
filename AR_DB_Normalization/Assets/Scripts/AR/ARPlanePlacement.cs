@@ -19,11 +19,13 @@ namespace NormAR.AR
 
         [Header("Stage Anchor")]
         [SerializeField] private Transform arStageRoot;
+        [SerializeField] private bool autoPlaceInEditor = true;
 
         public bool IsPlaced { get; private set; }
         public System.Action<string> OnStatusChanged;
 
         private readonly List<ARRaycastHit> _hits = new List<ARRaycastHit>();
+        private bool _editorAutoPlaced;
 
         private void OnEnable()
         {
@@ -37,16 +39,25 @@ namespace NormAR.AR
 
         private void Update()
         {
-            if (IsPlaced || raycastManager == null || arStageRoot == null)
+            if (IsPlaced || arStageRoot == null)
             {
                 return;
             }
+
+            if (Application.isEditor && autoPlaceInEditor && !_editorAutoPlaced && Time.timeSinceLevelLoad > 0.3f)
+            {
+                _editorAutoPlaced = true;
+                TryPlaceOnCenterOrFirstPlane(fallbackInFrontOfCamera: true);
+                return;
+            }
+
+            if (raycastManager == null) return;
 
             if (!TryGetTapPosition(out Vector2 screenPos))
             {
                 if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
                 {
-                    TryPlaceOnCenterOrFirstPlane();
+                    TryPlaceOnCenterOrFirstPlane(fallbackInFrontOfCamera: Application.isEditor);
                 }
                 return;
             }
@@ -57,27 +68,28 @@ namespace NormAR.AR
             }
         }
 
-        private void TryPlaceOnCenterOrFirstPlane()
+        private void TryPlaceOnCenterOrFirstPlane(bool fallbackInFrontOfCamera)
         {
             Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            if (raycastManager.Raycast(center, _hits, TrackableType.PlaneWithinPolygon))
+            if (raycastManager != null && raycastManager.Raycast(center, _hits, TrackableType.PlaneWithinPolygon))
             {
                 PlaceAtPose(_hits[0].pose);
                 return;
             }
 
+            Camera cam = Camera.main;
+            Vector3 fwd = cam != null ? Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up) : Vector3.forward;
+            if (fwd.sqrMagnitude < 0.001f) fwd = Vector3.forward;
+            fwd.Normalize();
+
             if (planeManager != null)
             {
                 foreach (var plane in planeManager.trackables)
                 {
-                    Camera cam = Camera.main;
                     if (cam != null)
                     {
-                        Vector3 fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
-                        if (fwd.sqrMagnitude < 0.001f) fwd = Vector3.forward;
-                        fwd.Normalize();
-                        Vector3 pos = cam.transform.position + fwd * 1.1f;
-                        pos.y = plane.center.y;
+                        Vector3 pos = cam.transform.position + fwd * 0.85f;
+                        pos.y = Mathf.Clamp(plane.center.y, cam.transform.position.y - 0.45f, cam.transform.position.y - 0.15f);
                         PlaceAtPose(new Pose(pos, Quaternion.LookRotation(fwd, Vector3.up)));
                     }
                     else
@@ -86,6 +98,13 @@ namespace NormAR.AR
                     }
                     return;
                 }
+            }
+
+            if (fallbackInFrontOfCamera && cam != null)
+            {
+                Vector3 pos = cam.transform.position + fwd * 0.85f + Vector3.down * 0.25f;
+                PlaceAtPose(new Pose(pos, Quaternion.LookRotation(fwd, Vector3.up)));
+                return;
             }
 
             OnStatusChanged?.Invoke("Still scanning—hold Right-Click + move mouse slightly, then press Space.");

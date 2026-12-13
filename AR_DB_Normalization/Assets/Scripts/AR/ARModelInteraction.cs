@@ -75,16 +75,44 @@ namespace NormAR.AR
 
         private void HandleEditorMouseRotate()
         {
-            if (Mouse.current == null || IsPointerOverUI(-1)) return;
+            if (Mouse.current != null && !IsPointerOverUI(-1))
+            {
+                if (Mouse.current.middleButton.isPressed)
+                {
+                    float deltaX = Mouse.current.delta.ReadValue().x;
+                    transform.Rotate(Vector3.up, -deltaX * rotationSpeed, Space.World);
+                }
+                else if (Mouse.current.leftButton.wasPressedThisFrame)
+                {
+                    TryInspectAtScreenPos(Mouse.current.position.ReadValue());
+                }
 
-            if (Mouse.current.rightButton.isPressed)
-            {
-                float deltaX = Mouse.current.delta.ReadValue().x;
-                transform.Rotate(Vector3.up, -deltaX * rotationSpeed, Space.World);
+                float scrollY = Mouse.current.scroll.ReadValue().y;
+                if (Mathf.Abs(scrollY) > 0.01f)
+                {
+                    float nextScale = Mathf.Clamp(transform.localScale.x * (1f + scrollY * 0.001f), minScale, maxScale);
+                    transform.localScale = Vector3.one * nextScale;
+                }
             }
-            else if (Mouse.current.leftButton.wasPressedThisFrame)
+
+            if (Keyboard.current != null)
             {
-                TryInspectAtScreenPos(Mouse.current.position.ReadValue());
+                float yaw = 0f;
+                if (Keyboard.current.leftArrowKey.isPressed) yaw += 90f * Time.deltaTime;
+                if (Keyboard.current.rightArrowKey.isPressed) yaw -= 90f * Time.deltaTime;
+                if (Mathf.Abs(yaw) > 0.001f)
+                {
+                    transform.Rotate(Vector3.up, yaw, Space.World);
+                }
+
+                float scaleDelta = 0f;
+                if (Keyboard.current.upArrowKey.isPressed) scaleDelta += 0.8f * Time.deltaTime;
+                if (Keyboard.current.downArrowKey.isPressed) scaleDelta -= 0.8f * Time.deltaTime;
+                if (Mathf.Abs(scaleDelta) > 0.001f)
+                {
+                    float nextScale = Mathf.Clamp(transform.localScale.x + scaleDelta, minScale, maxScale);
+                    transform.localScale = Vector3.one * nextScale;
+                }
             }
         }
 

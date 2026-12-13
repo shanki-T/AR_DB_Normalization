@@ -70,10 +70,25 @@ namespace NormAR.AR
             {
                 foreach (var plane in planeManager.trackables)
                 {
-                    PlaceAtPose(new Pose(plane.center, Quaternion.identity));
+                    Camera cam = Camera.main;
+                    if (cam != null)
+                    {
+                        Vector3 fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+                        if (fwd.sqrMagnitude < 0.001f) fwd = Vector3.forward;
+                        fwd.Normalize();
+                        Vector3 pos = cam.transform.position + fwd * 1.1f;
+                        pos.y = plane.center.y;
+                        PlaceAtPose(new Pose(pos, Quaternion.LookRotation(fwd, Vector3.up)));
+                    }
+                    else
+                    {
+                        PlaceAtPose(new Pose(plane.center, Quaternion.identity));
+                    }
                     return;
                 }
             }
+
+            OnStatusChanged?.Invoke("Still scanning—hold Right-Click + move mouse slightly, then press Space.");
         }
 
         private void PlaceAtPose(Pose hitPose)
